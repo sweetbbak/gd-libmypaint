@@ -4,6 +4,8 @@
 #include "godot_cpp/classes/wrapped.hpp"
 #include "godot_cpp/variant/variant.hpp"
 
+#include <libmypaint/mypaint-tiled-surface.h>
+
 using namespace godot;
 
 class ExampleClass : public RefCounted {
