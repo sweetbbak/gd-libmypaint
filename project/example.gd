@@ -17,9 +17,8 @@ func _ready() -> void:
 	var brush = GDBrush.new()
 	print(brush.color)
 	
-	brush.color = Color.DARK_TURQUOISE
-	print(brush.color)
-
+	brush.color = Color.MEDIUM_TURQUOISE
+	
 	#brush.set_default()
 	
 	#print(GDBrush.BrushSetting.MYPAINT_BRUSH_SETTING_COLORIZE)
@@ -48,4 +47,23 @@ func _ready() -> void:
 	
 	paint.end_atomic()
 	
-	paint.write_image("output.ppm")
+	paint.write_ppm("output.ppm")
+	
+	var img := paint.to_image()
+	img.save_png("output.png")
+	
+	#var img := Image.new()
+	#var output := img.create_from_data(cwidth, cheight, false, Image.FORMAT_ARGB32, paint.get_buffer())
+	#output.save_png("output.png")
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	

@@ -30,7 +30,9 @@ public:
 	void reset_null_tile();
 	int get_height();
 	int get_width();
-	void write_image(String filepath);
+	void write_ppm_image(String filepath);
 	void begin_atomic();
 	void end_atomic();
+	PackedByteArray get_buffer();
+	Ref<Image> to_image();
 };

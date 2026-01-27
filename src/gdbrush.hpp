@@ -91,7 +91,7 @@ public:
 	}
 
 	void set_color(Color color) {
-		// UtilityFunctions::print_rich("[color=%s]set_color", vformat("#%x%x%x", color.r, color.g, color.b), color);
+		UtilityFunctions::print_rich("[color=%s]set_color", vformat("#%x%x%x", color.r, color.g, color.b), color);
 		brush->set_color(color.get_h(), color.get_s(), color.get_v());
 		this->color = color;
 	}
