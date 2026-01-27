@@ -17,8 +17,8 @@ protected:
 	static void _bind_methods();
 
 public:
-	GDPaintSurface() = default;
-	~GDPaintSurface() override = default;
+	// GDPaintSurface() = default;
+	// ~GDPaintSurface() override = default;
 
 	PaintSurface* surface;
 

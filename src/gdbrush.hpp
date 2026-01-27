@@ -1,8 +1,13 @@
 #include "gdtiledsurface.hpp"
+#include "godot_cpp/core/binder_common.hpp"
 #include "godot_cpp/variant/dictionary.hpp"
 #include "tiledsurface.hpp"
 #include <libmypaint/mypaint-brush-settings-gen.h>
 #include <libmypaint/mypaint-brush.h>
+#include <meta/meta.hpp>
+
+#include "brush.hpp"
+
 // tiledsurface had a wrapper
 // here I am going to experiment with just embedding
 // godot stuff directly
@@ -12,96 +17,119 @@ using namespace godot;
  *
  * C++ wrapper around MyPaintBrush. */
 class GDBrush : public RefCounted {
-public:
 	GDCLASS(GDBrush, RefCounted)
 
+public:
+	using BrushSetting = MyPaintBrushSetting;
+	using BrushState = MyPaintBrushState;
+	using BrushInput = MyPaintBrushInput;
+
+	Brush* brush;
+
 	GDBrush() {
-		const int num_buckets = 256;
-		c_brush = mypaint_brush_new_with_buckets(num_buckets);
-		mypaint_brush_from_defaults(c_brush);
+		brush = new Brush();
+		if (!brush->c_brush)
+			assert(false);
 	}
 
-	~GDBrush() {
-		mypaint_brush_unref(c_brush);
-	}
+	~GDBrush() {}
 
 	void reset() {
-		mypaint_brush_reset(c_brush);
+		brush->reset();
 	}
 
 	void set_defaults() {
-		mypaint_brush_from_defaults(c_brush);
+		brush->set_defaults();
 	}
 
 	void new_stroke() {
-		mypaint_brush_new_stroke(c_brush);
+		brush->new_stroke();
 	}
 
-	void set_base_value(int id, float value) {
-		mypaint_brush_set_base_value(c_brush, (MyPaintBrushSetting)id, value);
+	void set_base_value(BrushSetting id, float value) {
+		// mypaint_brush_set_base_value(c_brush, (MyPaintBrushSetting)id, value);
+		brush->set_base_value(id, value);
 	}
 
-	void set_mapping_n(int id, int input, int n) {
-		mypaint_brush_set_mapping_n(c_brush, (MyPaintBrushSetting)id, (MyPaintBrushInput)input, n);
+	void set_mapping_n(BrushSetting id, BrushInput input, int n) {
+		brush->set_mapping_n((MyPaintBrushSetting)id, (MyPaintBrushInput)input, n);
 	}
 
-	void set_mapping_point(int id, int input, int index, float x, float y) {
-		mypaint_brush_set_mapping_point(c_brush, (MyPaintBrushSetting)id, (MyPaintBrushInput)input, index, x, y);
+	// void set_mapping_point(int id, int input, int index, float x, float y) {
+	void set_mapping_point(BrushSetting id, BrushInput input, int index, float x, float y) {
+		return brush->set_mapping_point((MyPaintBrushSetting)id, (MyPaintBrushInput)input, index, x, y);
 	}
 
 	float get_state(int i) {
-		return mypaint_brush_get_state(c_brush, (MyPaintBrushState)i);
+		return brush->get_state((MyPaintBrushState)i);
 	}
 
-	void set_state(int i, float value) {
-		mypaint_brush_set_state(c_brush, (MyPaintBrushState)i, value);
+	void set_state(MyPaintBrushState i, float value) {
+		brush->set_state(i, value);
 	}
 
-	bool stroke_to(PaintSurface* surface, float x, float y, float pressure, float xtilt, float ytilt, double dtime, float viewzoom, float viewrotation, float barrel_rotation, bool linear) {
+	bool stroke_to(GDPaintSurface* surface, float x, float y, float pressure, float xtilt, float ytilt, double dtime, float viewzoom, float viewrotation, float barrel_rotation, bool linear) {
+		return brush->stroke_to((PaintSurface*)surface, x, y, pressure, xtilt, ytilt, dtime, viewzoom, viewrotation, barrel_rotation, linear);
 	}
 
-	bool gd_stroke_to(GDPaintSurface* surface, float x, float y, float pressure, float xtilt, float ytilt, double dtime, float viewzoom, float viewrotation, float barrel_rotation, bool linear) {
+	bool paint(GDPaintSurface* surface, float x, float y) {
+		// return brush->stroke_tos((PaintSurface*)surface, x, y);
+		return brush->stroke_tos(surface->surface, x, y);
 	}
 
 	double get_total_stroke_painting_time() {
-		return mypaint_brush_get_total_stroke_painting_time(c_brush);
+		return brush->get_total_stroke_painting_time();
 	}
 
 	void set_print_inputs(bool enabled) {
-		mypaint_brush_set_print_inputs(c_brush, enabled);
+		// brush->set_print_inputs(print_inputs);
+		brush->set_print_inputs(enabled);
+	}
+
+	bool get_print_inputs() {
+		return print_inputs;
 	}
 
 	void set_color(Color color) {
-		UtilityFunctions::print_rich("[color=pink]set_color", color);
-		mypaint_brush_set_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_H, color.get_h());
-		mypaint_brush_set_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_S, color.get_s());
-		mypaint_brush_set_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_V, color.get_v());
+		// UtilityFunctions::print_rich("[color=%s]set_color", vformat("#%x%x%x", color.r, color.g, color.b), color);
+		brush->set_color(color.get_h(), color.get_s(), color.get_v());
 		this->color = color;
 	}
 
 	// todo figure out alpha
 	Color get_color() {
-		// or return
 		return this->color;
-		// const float h = mypaint_brush_get_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_H);
-		// const float s = mypaint_brush_get_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_S);
-		// const float v = mypaint_brush_get_base_value(c_brush, MYPAINT_BRUSH_SETTING_COLOR_V);
-		// return godot::Color::from_hsv(h, s, v, 1.0);
 	}
 
+	// print inputs
+	bool print_inputs;
+	// brush color
 	Color color;
 
 protected:
 	static void _bind_methods() {
+		// set color
 		godot::ClassDB::bind_method(D_METHOD("set_color", "color"), &GDBrush::set_color);
 		godot::ClassDB::bind_method(D_METHOD("get_color"), &GDBrush::get_color);
-		godot::ClassDB::add_property("Brush", PropertyInfo(Variant::COLOR, "color"), "set_color", "get_color");
+		godot::ClassDB::add_property("GDBrush", PropertyInfo(Variant::COLOR, "color"), "set_color", "get_color");
 
+		// set print inputs
+		godot::ClassDB::bind_method(D_METHOD("set_print_inputs", "print_inputs"), &GDBrush::set_print_inputs);
+		godot::ClassDB::bind_method(D_METHOD("get_print_inputs"), &GDBrush::get_print_inputs);
+		godot::ClassDB::add_property("GDBrush", PropertyInfo(Variant::BOOL, "print_inputs"), "set_print_inputs", "get_print_inputs");
+
+		// methods
 		godot::ClassDB::bind_method(D_METHOD("set_default"), &GDBrush::set_defaults);
 		godot::ClassDB::bind_method(D_METHOD("reset"), &GDBrush::reset);
-		godot::ClassDB::bind_method(D_METHOD("stroke_to", "x", "y", "pressure", "xtilt", "ytilt", "dtime", "viewzoom", "viewrotation", "barrel_rotation", "linear"), &GDBrush::gd_stroke_to);
-	}
+		godot::ClassDB::bind_method(D_METHOD("stroke_to", "surface", "x", "y", "pressure", "xtilt", "ytilt", "dtime", "viewzoom", "viewrotation", "barrel_rotation", "linear"), &GDBrush::stroke_to);
+		godot::ClassDB::bind_method(D_METHOD("paint", "surface", "x", "y"), &GDBrush::paint);
 
-private:
-	MyPaintBrush* c_brush;
+// annoying but I'm just going to use a macro to generate a header for binding enum members to godot
+#include "enum.hpp"
+	}
 };
+
+// move to global?
+VARIANT_ENUM_CAST(GDBrush::BrushSetting)
+VARIANT_ENUM_CAST(GDBrush::BrushState)
+VARIANT_ENUM_CAST(GDBrush::BrushInput)

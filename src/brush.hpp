@@ -5,7 +5,6 @@
 // here I am going to experiment with just embedding
 // godot stuff directly
 
-// using namespace godot;
 /** Brush:
  * C++ wrapper around MyPaintBrush. */
 class Brush {
@@ -65,6 +64,10 @@ public:
 
 	bool stroke_tos(PaintSurface* surface, float x, float y) {
 		MyPaintSurface* c_surface = surface->get_interface();
+
+		if (!c_surface)
+			assert(false);
+
 		bool stroke_finished_or_empty;
 		stroke_to_helper(c_brush, c_surface, x, y);
 		return stroke_finished_or_empty;
